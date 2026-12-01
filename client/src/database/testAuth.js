@@ -8,7 +8,7 @@ async function TestAuth() {
         return;
     }
 
-    const response = await fetch("http://localhost:4000/api/auth-test", {
+    const response = await fetch("/api/auth-test", {
             headers: {
                 Authorization: `Bearer ${data.session.access_token}`
             }

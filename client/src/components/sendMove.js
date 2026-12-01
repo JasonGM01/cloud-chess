@@ -11,7 +11,7 @@ async function SendMove(start, destination){
     const gameid = "69677448-5261-4d85-93af-022c9005f0cb";
     
     const response = await fetch(
-        `http://localhost:4000/api/games/${gameid}/moves`, {
+        `/api/games/${gameid}/moves`, {
             method: "POST",
             headers: {
                 "Content-Type":"application/json",

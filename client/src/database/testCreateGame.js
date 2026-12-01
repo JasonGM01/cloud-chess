@@ -8,7 +8,7 @@ async function TestCreateGame() {
         return;
     }
     
-    const response = await fetch("http://localhost:4000/api/games", {
+    const response = await fetch("/api/games", {
         method: "POST",
         headers: {
             Authorization: `Bearer ${data.session.access_token}`

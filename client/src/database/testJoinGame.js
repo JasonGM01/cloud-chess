@@ -10,7 +10,7 @@ async function TestJoinGame(){
 
     const inviteCode = "12E455E869E6";
 
-    const response = await fetch("http://localhost:4000/api/games/join", {
+    const response = await fetch("/api/games/join", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
