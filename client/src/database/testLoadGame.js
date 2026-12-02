@@ -1,7 +1,7 @@
 import TestGetGame from "./testGetGame";
 
-async function LoadGame() {
-    const loadBoard = await TestGetGame();
+async function LoadGame(gameid) {
+    const loadBoard = await TestGetGame(gameid);
 
     console.log(loadBoard);
 

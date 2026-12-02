@@ -1,6 +1,6 @@
 import { supabase } from "./supabase";
 
-async function TestGetGame(){
+async function TestGetGame(gameid){
     const { data, error } = await supabase.auth.getSession();
 
     if(error || !data.session) {
@@ -8,7 +8,7 @@ async function TestGetGame(){
         return;
     }
 
-    const gameid = "69677448-5261-4d85-93af-022c9005f0cb";
+    // const gameid = "69677448-5261-4d85-93af-022c9005f0cb";
 
     const response = await fetch(`/api/games/${gameid}`, {
         headers: {

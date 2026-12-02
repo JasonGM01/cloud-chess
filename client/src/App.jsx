@@ -8,6 +8,7 @@ import { GetPiece } from '../../shared/game/pieces/getPiece.js';
 import SendMove from './components/sendMove.js';
 import TestLoadGame from './database/testLoadGame.js';
 import { supabase } from './database/supabase.js';
+import GameSelect from './components/GameSelect.jsx';
 
 function App() {
   const session = useContext(AuthContext);
@@ -18,10 +19,10 @@ function App() {
   const [gameid, setGameID] = useState(null);
 
   useEffect(() => {
-    if (session) {
-      LoadStates();
+    if (session && gameid) {
+      LoadStates(gameid);
     }
-  }, [session]);
+  }, [session, gameid]);
 
   useEffect(() => {
     const channel = supabase.channel(`room:game:${gameid}`)
@@ -43,12 +44,11 @@ function App() {
     }
   }, [gameid]);
 
-  async function LoadStates() {
-    const loading = await TestLoadGame();
+  async function LoadStates(gameid) {
+    const loading = await TestLoadGame(gameid);
     console.log("Results:", loading?.version, loading?.turn, loading?.last_move);
 
     if (loading) {
-      setGameID(loading.id);
       setBoard(loading.board_state);
       setTurn(loading.turn);
     }
@@ -97,6 +97,8 @@ function App() {
         {session ? <p>Turn: {turn}</p> : (<p></p>)}
 
         {session ? (<ChessBoard board={board} onSquareClick={HandleSquareClick} />) : (<p>Please log in</p>)}
+
+        {session ? (<GameSelect selectGameID={setGameID}/>) : (<p></p>)}
 
         <button onClick={LoadStates}>Load</button>
       </div>
