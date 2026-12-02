@@ -12,19 +12,26 @@ router.get("/health", (req, res) => {
     res.json({status: "Connected"});
 });
 
-router.get("/games", async (req, res) => {
-    const {data, error} = await supabase.from("games").select("*");
+router.get("/games", RequireAuth, async (req, res) => {
+    const playerid = req.user.id;
+
+    const userClient = CreateUserClient(req.accessToken);
+    
+    const {data, error} = await userClient
+    .from("games")
+    .select("*")
+    .or(`black_player_id.eq.${playerid},white_player_id.eq.${playerid}`);
 
     if(error) {
-        console.log("Supabase error: ", error.message);
-        return res.status(500).json({
-            code: error.code, 
-            message: error.message, 
-            details: error.details, 
-            hint: error.hint});
+        console.error("Supabase error: ", error.message);
+        return res.status(500).json({error: "Unable to retrieve game(s)"});
     }
 
-    res.json(data);
+    if (!data){
+        return res.status(404).json({error: "Game(s) not found"});
+    }
+
+    return res.status(200).json(data);
 });
 
 router.get("/games/:id", RequireAuth, async (req, res) => {
