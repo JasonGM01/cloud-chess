@@ -18,6 +18,7 @@ function App() {
   const [selectedStart, setSelectedStart] = useState(null);
   const [gameid, setGameID] = useState(null);
   const [loadedGameID, setLoadedGameID] = useState(null);
+  const [inviteCode, setInviteCode] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -27,6 +28,7 @@ function App() {
           setLoadedGameID(loading.id);
           setBoard(loading.board_state);
           setTurn(loading.turn);
+          setInviteCode(loading.invite_code);
         }
       });
       return () => {
@@ -53,6 +55,7 @@ function App() {
                 setLoadedGameID(loading.id);
                 setBoard(loading.board_state);
                 setTurn(loading.turn);
+                setInviteCode(loading.invite_code);
               }
             })
             console.log("Move recieved");
@@ -71,6 +74,7 @@ function App() {
     setGameID(null);
     setLoadedGameID(null);
     setSelectedStart(null);
+    setInviteCode(null);
   }
 
   async function HandleSquareClick(row, col) {
@@ -112,6 +116,10 @@ function App() {
 
   return (
     <div className="buttons">
+      {session && gameid && (gameid == loadedGameID) ? 
+      (<p>Invite Code: {inviteCode}</p>) : 
+      null}
+
       {!session ?
         (<p>Please log in</p>) :
         null}

@@ -9,7 +9,7 @@ function GameSelect({ selectGameID }) {
     const [games, setGames] = useState([]);
     const [waitingGames, setWaitingGames] = useState([]);
     const [inviteCode, setInviteCode] = useState("");
-    const [isPublic, setIsPublic] = useState(null);
+    const [isPublic, setIsPublic] = useState(false);
 
     useEffect(() => {
         async function HandleGetGames() {
@@ -48,7 +48,13 @@ function GameSelect({ selectGameID }) {
     }
 
     async function HandleCreate() {
-        
+        const result = await CreateGame(isPublic);
+        if (!result?.id) {
+            console.log("Unable to create game")
+            return;
+        }
+
+        selectGameID(result.id)
     }
 
     return (
@@ -58,11 +64,14 @@ function GameSelect({ selectGameID }) {
                 <input 
                 className="attribute"
                 type="checkbox"
+                checked={isPublic}
                 onChange={(e) => {
-                    e.target.checked
+                    setIsPublic(e.target.checked)
                 }}
-                />
-            </div>
+                /> Public <br />
+
+                <button onClick={HandleCreate}>Create Game</button>
+            </div> <br />
 
             <p>Invite Code</p>
             <div className="blocks">
