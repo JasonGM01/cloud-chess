@@ -17,8 +17,8 @@ async function GetGame(gameid){
 
     const result = await response.json();
 
-    console.log("Status:", response.status);
-    console.log("Game:", result);
+    // console.log("Status:", response.status);
+    // console.log("Game:", result);
     if(response.ok) {
         return result;
     } else {

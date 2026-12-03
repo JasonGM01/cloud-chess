@@ -1,5 +1,5 @@
 import './App.css'
-import { useState, useContext, useEffect } from 'react';
+import { useState, useContext, useEffect, useRef } from 'react';
 import { AuthContext } from './context/AuthContext.jsx';
 import Board from '../../shared/board/board.js';
 import StartBoard from '../../shared/board/startBoard.js';
@@ -13,6 +13,8 @@ import GameSelect from './components/GameSelect.jsx';
 function App() {
   const session = useContext(AuthContext);
   const startBoard = Board();
+  const latestVersion = useRef(-1);
+  const selectionGeneration = useRef(0);
   const [board, setBoard] = useState(() => StartBoard(startBoard));
   const [turn, setTurn] = useState("White");
   const [selectedStart, setSelectedStart] = useState(null);
@@ -25,10 +27,13 @@ function App() {
     if (session && gameid) {
       LoadGame(gameid).then((loading) => {
         if (loading && !cancelled) {
-          setLoadedGameID(loading.id);
-          setBoard(loading.board_state);
-          setTurn(loading.turn);
-          setInviteCode(loading.invite_code);
+          if (loading.version > latestVersion.current) {
+            latestVersion.current = loading.version;
+            setLoadedGameID(loading.id);
+            setBoard(loading.board_state);
+            setTurn(loading.turn);
+            setInviteCode(loading.invite_code);
+          }
         }
       });
       return () => {
@@ -52,10 +57,13 @@ function App() {
           (payload) => {
             LoadGame(gameid).then((loading) => {
               if (loading && !cancelled) {
-                setLoadedGameID(loading.id);
-                setBoard(loading.board_state);
-                setTurn(loading.turn);
-                setInviteCode(loading.invite_code);
+                if (loading.version > latestVersion.current) {
+                  latestVersion.current = loading.version;
+                  setLoadedGameID(loading.id);
+                  setBoard(loading.board_state);
+                  setTurn(loading.turn);
+                  setInviteCode(loading.invite_code);
+                }
               }
             })
             console.log("Move recieved");
@@ -70,11 +78,22 @@ function App() {
     }
   }, [session, gameid]);
 
-  async function HandleBackToGames() {
+  function HandleBackToGames() {
+    latestVersion.current = -1;
+    selectionGeneration.current += 1;
     setGameID(null);
     setLoadedGameID(null);
     setSelectedStart(null);
-    setInviteCode(null);
+    setInviteCode("");
+  }
+
+  function HandleGameSelect(id) {
+    selectionGeneration.current += 1;
+    latestVersion.current = -1;
+    setLoadedGameID(null);
+    setSelectedStart(null);
+    setInviteCode("");
+    setGameID(id)
   }
 
   async function HandleSquareClick(row, col) {
@@ -98,11 +117,17 @@ function App() {
       }
       // console.log(endRow, endCol);
       else {
+        const selectGen = selectionGeneration.current;
         const info = await SendMove(selectedStart, destination, gameid)
+        if (selectGen != selectionGeneration.current) {return;}
+
         if (info) {
-          // console.log("Valid move");
-          setTurn(info.turn);
-          setBoard(info.board_state);
+          // console.log(info);
+          if (info.version > latestVersion.current) {
+            latestVersion.current = info.version;
+            setTurn(info.turn);
+            setBoard(info.board_state);
+          }
           setSelectedStart(null);
         } else {
           console.log("Invalid move - select again");
@@ -116,16 +141,16 @@ function App() {
 
   return (
     <div className="buttons">
-      {session && gameid && (gameid == loadedGameID) ? 
-      (<p>Invite Code: {inviteCode}</p>) : 
-      null}
+      {session && gameid && (gameid == loadedGameID) ?
+        (<p>Invite Code: {inviteCode}</p>) :
+        null}
 
       {!session ?
         (<p>Please log in</p>) :
         null}
 
       {session && !gameid ?
-        (<GameSelect selectGameID={setGameID} />) :
+        (<GameSelect selectGameID={HandleGameSelect} />) :
         null}
 
       {session && gameid && (gameid == loadedGameID) ?
@@ -137,7 +162,7 @@ function App() {
         null}
 
       {session && gameid ?
-        <button onClick={HandleBackToGames}>Back to game select</button> : 
+        <button onClick={HandleBackToGames}>Back to game select</button> :
         null}
     </div>
   )

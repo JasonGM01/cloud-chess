@@ -95,7 +95,7 @@ function GameSelect({ selectGameID }) {
                             <div key={game.id}>
                                 <p>Game: {game.id}</p>
                                 <button onClick={() => setInviteCode(game.invite_code)}>Select Game</button>
-                            </div>
+                            </div> 
                         )
                     })}
             </div> <br />
@@ -109,9 +109,9 @@ function GameSelect({ selectGameID }) {
                             <p>Status: {game.status}</p>
                             <p>Turn: {game.turn}</p>
                             <button onClick={() => selectGameID(game.id)}>Resume Game</button>
-                        </div>
+                        </div> 
                     );
-                })}
+                })}<br/>
             </div>
         </div>
     );
