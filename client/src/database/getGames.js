@@ -1,6 +1,6 @@
 import { supabase } from "./supabase";
 
-async function GetGames(gameid){
+async function GetGames(){
     const {data, error} = await supabase.auth.getSession();
 
     if (error || !data.session) {
@@ -8,7 +8,7 @@ async function GetGames(gameid){
         return null;
     }
 
-    const response = await fetch(`/api/games/${gameid}`, {
+    const response = await fetch("api/games", {
         method: "GET",
         headers: {
             Authorization: `Bearer ${data.session.access_token}`

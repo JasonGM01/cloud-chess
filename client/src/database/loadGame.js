@@ -1,7 +1,7 @@
-import GetGames from "./getGames";
+import GetGame from "./getGame";
 
 async function LoadGame(gameid) {
-    const loadBoard = await GetGames(gameid);
+    const loadBoard = await GetGame(gameid);
 
     console.log(loadBoard);
 
