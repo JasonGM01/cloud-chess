@@ -6,7 +6,7 @@ import StartBoard from '../../shared/board/startBoard.js';
 import ChessBoard from './components/ChessBoard';
 import { GetPiece } from '../../shared/game/pieces/getPiece.js';
 import SendMove from './components/sendMove.js';
-import TestLoadGame from './database/testLoadGame.js';
+import LoadGame from './database/loadGame.js';
 import { supabase } from './database/supabase.js';
 import GameSelect from './components/GameSelect.jsx';
 
@@ -19,21 +19,10 @@ function App() {
   const [gameid, setGameID] = useState(null);
   const [loadedGameID, setLoadedGameID] = useState(null);
 
-  // async function LoadStates(gameid) {
-  //   const loading = await TestLoadGame(gameid);
-  //   console.log("Results:", loading?.version, loading?.turn, loading?.last_move);
-
-  //   if (loading) {
-  //     setLoadedGameID(loading.id);
-  //     setBoard(loading.board_state);
-  //     setTurn(loading.turn);
-  //   }
-  // }
-
   useEffect(() => {
     let cancelled = false;
     if (session && gameid) {
-      TestLoadGame(gameid).then((loading) => {
+      LoadGame(gameid).then((loading) => {
         if (loading && !cancelled) {
           setLoadedGameID(loading.id);
           setBoard(loading.board_state);
@@ -59,7 +48,7 @@ function App() {
             filter: `id=eq.${gameid}`
           },
           (payload) => {
-            TestLoadGame(gameid).then((loading) => {
+            LoadGame(gameid).then((loading) => {
               if (loading && !cancelled) {
                 setLoadedGameID(loading.id);
                 setBoard(loading.board_state);
@@ -140,7 +129,8 @@ function App() {
         null}
 
       {session && gameid ?
-        <button onClick={HandleBackToGames}>Back to game select</button> : <p>Loading...</p>}
+        <button onClick={HandleBackToGames}>Back to game select</button> : 
+        null}
     </div>
   )
 }
