@@ -8,7 +8,7 @@ async function GetGames(){
         return null;
     }
 
-    const response = await fetch("api/games", {
+    const response = await fetch("/api/games", {
         method: "GET",
         headers: {
             Authorization: `Bearer ${data.session.access_token}`
