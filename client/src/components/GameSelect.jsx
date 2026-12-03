@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 import GetGames from "../database/getGames";
 import JoinGame from "../database/joinGame";
 import GetWaitingGames from "../database/getWaitingGames";
+import CreateGame from "../database/createGame";
 // import GetGame from "../database/getGame";
 
 function GameSelect({ selectGameID }) {
     const [games, setGames] = useState([]);
     const [waitingGames, setWaitingGames] = useState([]);
     const [inviteCode, setInviteCode] = useState("");
+    const [isPublic, setIsPublic] = useState(null);
 
     useEffect(() => {
         async function HandleGetGames() {
@@ -45,9 +47,24 @@ function GameSelect({ selectGameID }) {
         }
     }
 
+    async function HandleCreate() {
+        
+    }
+
     return (
         <div>
-            <p>Invite Code:</p>
+            <p>Create Game</p>
+            <div className="blocks">
+                <input 
+                className="attribute"
+                type="checkbox"
+                onChange={(e) => {
+                    e.target.checked
+                }}
+                />
+            </div>
+
+            <p>Invite Code</p>
             <div className="blocks">
                 <input
                     className="attribute"
@@ -57,13 +74,13 @@ function GameSelect({ selectGameID }) {
                     onChange={(e) => {
                         setInviteCode(e.target.value)
                     }}
-                /><br />
+                /> <br />
 
                 <button onClick={HandleJoin}>Join</button>
             </div> <br />
 
             <div className="blocks">
-                <p>Waiting Games:</p>
+                <p>Waiting Games</p>
                     {waitingGames.map((game) => {
                         return (
                             <div key={game.id}>
@@ -75,7 +92,7 @@ function GameSelect({ selectGameID }) {
             </div> <br />
 
             <div className="blocks">
-                <p>Your Games:</p>
+                <p>Your Games</p>
                 {games.map((game) => {
                     return (
                         <div key={game.id}>

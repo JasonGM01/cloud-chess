@@ -9,6 +9,7 @@ async function GetGame(gameid){
     }
 
     const response = await fetch(`/api/games/${gameid}`, {
+        method: "GET",
         headers: {
             Authorization: `Bearer ${data.session.access_token}`
         }

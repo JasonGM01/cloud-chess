@@ -21,7 +21,12 @@ router.post("/games", RequireAuth, async (req, res) => {
     const empty = Board();
     const start = StartBoard(empty);
     const whitePlayerId = req.user.id;
+    const { is_public: isPublic=false } = req.body ?? {};
     const {data: authData, error: authError} = await userClient.auth.getUser();
+
+    if(typeof isPublic != "boolean") {
+        return res.status(400).json({error: "Invalid "})
+    }
 
     console.log("Middleware:", req.user.id);
     console.log("Database:", authData?.user?.id);
@@ -31,7 +36,8 @@ router.post("/games", RequireAuth, async (req, res) => {
     const { data, error } = await userClient.from("games").insert({
         white_player_id: whitePlayerId,
         invite_code: inviteCode,
-        board_state: start
+        board_state: start,
+        is_public: isPublic
     }).select().single();
 
     if(error) {
