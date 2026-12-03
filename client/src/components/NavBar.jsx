@@ -5,7 +5,7 @@ import Logout from "../auth/logout";
 import CheckServer from "../database/checkServer";
 import JoinGame from "../database/joinGame";
 import CreateGame from "../database/createGame";
-import TestAuth from "../test/testAuth";
+// import TestAuth from "../test/testAuth";
 
 function NavBar() {
     const session = useContext(AuthContext);
@@ -22,7 +22,7 @@ function NavBar() {
             <button className="block" onClick={CreateGame}>Create New Game</button>
             <button className="block" onClick={JoinGame}>Join Game</button>
             <button className="block" onClick={CheckServer}>Check Server</button>
-            <button className="block" onClick={TestAuth}>Test Auth</button>
+            {/* <button className="block" onClick={TestAuth}>Test Auth</button> */}
 
             {session ?
                 <><button className="block" onClick={HandleLogout}>Logout</button></> :

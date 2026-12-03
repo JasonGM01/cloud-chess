@@ -22,10 +22,13 @@ function App() {
   const [loadedGameID, setLoadedGameID] = useState(null);
   const [inviteCode, setInviteCode] = useState(null);
 
+  //game loading
   useEffect(() => {
     let cancelled = false;
+    const selectGen = selectionGeneration.current;
     if (session && gameid) {
       LoadGame(gameid).then((loading) => {
+        if (selectGen != selectionGeneration.current) {return;}
         if (loading && !cancelled) {
           if (loading.version > latestVersion.current) {
             latestVersion.current = loading.version;
@@ -42,8 +45,10 @@ function App() {
     }
   }, [session, gameid]);
 
+  //realtime updates
   useEffect(() => {
     let cancelled = false;
+    const selectGen = selectionGeneration.current;
     if (session && gameid) {
       const channel = supabase.channel(`room:game:${gameid}`)
         .on(
@@ -56,6 +61,7 @@ function App() {
           },
           (payload) => {
             LoadGame(gameid).then((loading) => {
+              if (selectGen != selectionGeneration.current) {return;}
               if (loading && !cancelled) {
                 if (loading.version > latestVersion.current) {
                   latestVersion.current = loading.version;
