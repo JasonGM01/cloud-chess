@@ -1,7 +1,7 @@
 import './App.css'
 import { useState, useContext, useEffect } from 'react';
 import { AuthContext } from './context/AuthContext.jsx';
-import Board from "../../shared/board/board.js";
+import Board from '../../shared/board/board.js';
 import StartBoard from '../../shared/board/startBoard.js';
 import ChessBoard from './components/ChessBoard';
 import { GetPiece } from '../../shared/game/pieces/getPiece.js';
@@ -17,41 +17,71 @@ function App() {
   const [turn, setTurn] = useState("White");
   const [selectedStart, setSelectedStart] = useState(null);
   const [gameid, setGameID] = useState(null);
+  const [loadedGameID, setLoadedGameID] = useState(null);
+
+  // async function LoadStates(gameid) {
+  //   const loading = await TestLoadGame(gameid);
+  //   console.log("Results:", loading?.version, loading?.turn, loading?.last_move);
+
+  //   if (loading) {
+  //     setLoadedGameID(loading.id);
+  //     setBoard(loading.board_state);
+  //     setTurn(loading.turn);
+  //   }
+  // }
 
   useEffect(() => {
+    let cancelled = false;
     if (session && gameid) {
-      LoadStates(gameid);
+      TestLoadGame(gameid).then((loading) => {
+        if (loading && !cancelled) {
+          setLoadedGameID(loading.id);
+          setBoard(loading.board_state);
+          setTurn(loading.turn);
+        }
+      });
+      return () => {
+        cancelled = true;
+      }
     }
   }, [session, gameid]);
 
   useEffect(() => {
-    const channel = supabase.channel(`room:game:${gameid}`)
-    .on(
-      "postgres_changes", 
-      {event: "UPDATE", 
-      schema: "public",
-      table: "games",
-      filter: `id=eq.${gameid}`},
-      async (payload) => {
-        await LoadStates();
-        console.log("Move recieved");
-        console.log(payload);
-      })
-    .subscribe();
+    let cancelled = false;
+    if (session && gameid) {
+      const channel = supabase.channel(`room:game:${gameid}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "games",
+            filter: `id=eq.${gameid}`
+          },
+          (payload) => {
+            TestLoadGame(gameid).then((loading) => {
+              if (loading && !cancelled) {
+                setLoadedGameID(loading.id);
+                setBoard(loading.board_state);
+                setTurn(loading.turn);
+              }
+            })
+            console.log("Move recieved");
+            console.log(payload);
+          })
+        .subscribe();
 
-    return() => {
-      supabase.removeChannel(channel)
+      return () => {
+        cancelled = true;
+        supabase.removeChannel(channel)
+      }
     }
-  }, [gameid]);
+  }, [session, gameid]);
 
-  async function LoadStates(gameid) {
-    const loading = await TestLoadGame(gameid);
-    console.log("Results:", loading?.version, loading?.turn, loading?.last_move);
-
-    if (loading) {
-      setBoard(loading.board_state);
-      setTurn(loading.turn);
-    }
+  async function HandleBackToGames() {
+    setGameID(null);
+    setLoadedGameID(null);
+    setSelectedStart(null);
   }
 
   async function HandleSquareClick(row, col) {
@@ -75,7 +105,7 @@ function App() {
       }
       // console.log(endRow, endCol);
       else {
-        const info = await SendMove(selectedStart, destination)
+        const info = await SendMove(selectedStart, destination, gameid)
         if (info) {
           // console.log("Valid move");
           setTurn(info.turn);
@@ -92,16 +122,25 @@ function App() {
   console.log("Auth: ", session !== null);
 
   return (
-    <div>
-      <div className="buttons">
-        {session ? <p>Turn: {turn}</p> : (<p></p>)}
+    <div className="buttons">
+      {!session ?
+        (<p>Please log in</p>) :
+        null}
 
-        {session ? (<ChessBoard board={board} onSquareClick={HandleSquareClick} />) : (<p>Please log in</p>)}
+      {session && !gameid ?
+        (<GameSelect selectGameID={setGameID} />) :
+        null}
 
-        {session ? (<GameSelect selectGameID={setGameID}/>) : (<p></p>)}
+      {session && gameid && (gameid == loadedGameID) ?
+        <p>Turn: {turn}</p> :
+        null}
 
-        <button onClick={LoadStates}>Load</button>
-      </div>
+      {session && gameid && (gameid == loadedGameID) ?
+        (<ChessBoard board={board} onSquareClick={HandleSquareClick} />) :
+        null}
+
+      {session && gameid ?
+        <button onClick={HandleBackToGames}>Back to game select</button> : <p>Loading...</p>}
     </div>
   )
 }

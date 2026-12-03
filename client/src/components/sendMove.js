@@ -1,14 +1,12 @@
 import { supabase } from "../database/supabase";
 
-async function SendMove(start, destination){
+async function SendMove(start, destination, gameid){
     const { data, error } = await supabase.auth.getSession();
 
     if (error || !data.session) {
         console.error("No active session")
-        return;
+        return null;
     }
-
-    const gameid = "69677448-5261-4d85-93af-022c9005f0cb";
     
     const response = await fetch(
         `/api/games/${gameid}/moves`, {

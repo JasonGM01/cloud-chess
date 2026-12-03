@@ -1,17 +1,17 @@
 import { useState, useEffect } from "react";
 import GetGames from "../database/getGames";
-import LoadGame from "../database/testLoadGame";
 
-function GameSelect(selectGameID) {
-    const [games, setGames] = useState(null);
+function GameSelect({selectGameID}) {
+    const [games, setGames] = useState([]);
 
     useEffect(() => {
         async function HandleGetGames() {
             const result = await GetGames();
             if (result) {
-                selectGameID={result};
+                setGames(result);
             }
         }
+        HandleGetGames();
     }, []);
 
     return (
@@ -19,10 +19,10 @@ function GameSelect(selectGameID) {
             {games.map((game) => {
                 return (
                     <div key={game.id}>
-                        <p>Game: {games.id}</p>
-                        <p>Status: {games.status}</p>
-                        <p>Turn: {games.turn}</p>
-                        <button onClick={() => LoadGame(game.id)}>Resume Game</button>
+                        <p>Game: {game.id}</p>
+                        <p>Status: {game.status}</p>
+                        <p>Turn: {game.turn}</p>
+                        <button onClick={() => selectGameID(game.id)}>Resume Game</button>
                     </div>
                 );
             })}
