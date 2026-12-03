@@ -34,6 +34,21 @@ router.get("/games", RequireAuth, async (req, res) => {
     return res.status(200).json(data);
 });
 
+router.get("/games/waiting", RequireAuth, async (req, res) => {
+    const userClient = CreateUserClient(req.accessToken);
+    
+    const {data, error} = await userClient.rpc("get_waiting_games");
+
+    if(error) {
+        console.error("Supabase error: ", error.message);
+        return res.status(500).json({error: "Unable to retrieve game(s)"});
+    }
+
+    console.log("Requesting player:", req.user.id);
+    console.log("Lobby result:", data)
+    return res.status(200).json(data);
+});
+
 router.get("/games/:id", RequireAuth, async (req, res) => {
     const gameid = req.params.id;
 

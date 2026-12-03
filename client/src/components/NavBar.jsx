@@ -3,11 +3,9 @@ import { useContext } from "react"
 import { AuthContext } from "../context/AuthContext";
 import Logout from "../auth/logout";
 import CheckServer from "../database/checkServer";
-// import TestAuth from "../database/testAuth";
-// import TestCreateGame from "../database/testCreateGame";
-// import TestJoinGame from "../database/testJoinGame";
-// import TestGetGame from "../database/testGetGame";
-// import TestLoadGame from "../database/testLoadGame";
+import JoinGame from "../database/joinGame";
+import CreateGame from "../database/createGame";
+import TestAuth from "../test/testAuth";
 
 function NavBar() {
     const session = useContext(AuthContext);
@@ -21,13 +19,10 @@ function NavBar() {
 
     return (
         <div className="navbar">
-            {/* <button className="block" onClick={TestGetGame}>Test Get Game</button> */}
-            {/* <button className="block" onClick={TestCreateGame}>Test New Game</button> */}
-            {/* <button className="block" onClick={TestJoinGame}>Test Join Game</button> */}
+            <button className="block" onClick={CreateGame}>Create New Game</button>
+            <button className="block" onClick={JoinGame}>Join Game</button>
             <button className="block" onClick={CheckServer}>Check Server</button>
-            {/* <button className="block" onClick={TestAuth}>Test Auth</button> */}
-            {/* <button className="block" onClick={TestLoadGame}>Test Load Game</button> */}
-            {/* <Link to="/" className="block">Home</Link> */}
+            <button className="block" onClick={TestAuth}>Test Auth</button>
 
             {session ?
                 <><button className="block" onClick={HandleLogout}>Logout</button></> :

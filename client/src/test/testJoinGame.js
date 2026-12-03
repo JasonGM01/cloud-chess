@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { supabase } from "../database/supabase";
 
 async function TestJoinGame(){
     const { data, error } = await supabase.auth.getSession();

@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { supabase } from "../database/supabase";
 
 async function TestAuth() {
     const { data, error } = await supabase.auth.getSession();
