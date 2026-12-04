@@ -168,7 +168,7 @@ export function ValidateCastling(board, startRow, startCol, endRow, endCol, turn
 
     if (rookCol != 0 && rookCol != 7) return false;
 
-    if ((King.color == "White" && kingRow != 7) || (King.color == "Black" && kingRow != 0)) return false;
+    if ((King.color == "White" && kingRow != 0) || (King.color == "Black" && kingRow != 7)) return false;
 
     if (King.hasMoved == true || Rook.hasMoved == true) return false;
 
@@ -189,7 +189,10 @@ export function ValidateCastling(board, startRow, startCol, endRow, endCol, turn
     } else if (kingCol > rookCol) {
         //execute
         // console.log("Queenside");
-        if (ValidateQueenSide(board, kingRow, kingCol, rookCol, King, turn, lastMove) == false) return false;
+        if (ValidateQueenSide(board, kingRow, kingCol, rookCol, King, turn, lastMove) == false) {
+            // console.log("fail to execute");    
+            return false
+        };
         // board[kingRow][kingCol-2] = King;
         // board[rookRow][kingCol-1] = Rook;
         // board[kingRow][kingCol] = null;

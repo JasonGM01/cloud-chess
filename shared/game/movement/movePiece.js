@@ -52,7 +52,7 @@ function MovePiece(board, startRow, startCol, endRow, endCol, turn, sim, lastMov
     
     else if ((piece.type == "King" || piece.type == "Rook") && destination != null && (piece.color == destination.color)){
         // if(sim == false){console.log("Castle");}
-        if (ValidateCastling(board, startRow, startCol, endRow, endCol, turn) == false) return false;
+        if (!ValidateCastling(board, startRow, startCol, endRow, endCol, turn, lastMove)) return false;
         Castle(board, startRow, startCol, endRow, endCol);
     } 
     
@@ -71,8 +71,7 @@ function MovePiece(board, startRow, startCol, endRow, endCol, turn, sim, lastMov
     } 
     
     else if (piece.type != null) {
-        // if(sim == false){
-        // console.log("Reg move");}
+        // if(sim == false){console.log("Reg move");}
         // console.log(piece);
         if (ValidateMove(board, startRow, startCol, endRow, endCol, piece.type, piece.color) == false) {
             // console.log("Failed move validation");

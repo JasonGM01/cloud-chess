@@ -105,8 +105,6 @@ function App() {
   async function HandleSquareClick(row, col) {
     const testBoard = structuredClone(board);
     const piece = GetPiece(testBoard, row, col);
-    // console.log(piece);
-    // console.log(selectedSquare);
 
     if (selectedStart == null) {
       if (piece != null && piece.color == turn) {
@@ -115,13 +113,21 @@ function App() {
       }
     } else {
       console.log("Second select");
+      const startPiece = GetPiece(testBoard, selectedStart.row, selectedStart.col);
+      const castleAttempt = (
+        startPiece != null &&
+        piece != null &&
+        startPiece.color == piece.color &&
+        (
+          (startPiece.type == "King" && piece.type == "Rook") ||
+          (startPiece.type == "Rook" && piece.type == "King")
+        )
+      );
       let destination = ({ row, col });
-      // console.log(startRow, startCol);
-      if (piece != null && piece.color == turn) {
+      if (piece != null && piece.color == turn && !castleAttempt) {
         console.log("Change piece");
         setSelectedStart({ row, col });
       }
-      // console.log(endRow, endCol);
       else {
         const selectGen = selectionGeneration.current;
         const info = await SendMove(selectedStart, destination, gameid)
