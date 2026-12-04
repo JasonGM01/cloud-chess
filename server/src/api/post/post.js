@@ -6,6 +6,7 @@ import Board from "../../../../shared/board/board.js";
 import StartBoard from "../../../../shared/board/startBoard.js";
 import MovePiece from "../../../../shared/game/movement/movePiece.js";
 import { GetPiece } from "../../../../shared/game/pieces/getPiece.js";
+import EvaluateGameState from "../../../../shared/game/validators/evaluateGameState.js";
 
 const router = Router();
 
@@ -86,6 +87,7 @@ router.post("/games/:id/moves", RequireAuth, async (req, res) => {
     const userClient = CreateUserClient(req.accessToken);
     const { data: game, error} = await userClient.from("games").select("*").eq("id", gameid).maybeSingle();
     let valid;
+    let finalize;
 
     if (error) {
         console.error("Game retrieval failed")
@@ -144,7 +146,7 @@ router.post("/games/:id/moves", RequireAuth, async (req, res) => {
             game.last_move
         );
     } catch (error) {
-        console.error("Chess engine error:", error.message);
+        console.error("Chess engine error:", error.stack);
         return res.status(500).json({error: "Unable to process move"});
     }
 
@@ -154,13 +156,38 @@ router.post("/games/:id/moves", RequireAuth, async (req, res) => {
 
     const nextTurn = game.turn == "White" ? "Black" : "White";
 
+    try{
+        finalize = EvaluateGameState(testBoard, nextTurn, lastMove)
+    } catch (e) {
+        console.error("Chess engine error:", e.stack);
+        return res.status(500).json({error: "Unable to process state"});
+    }
+
+    let status = 'active';
+    let winnerid = null;
+    let endReason = null;
+
+    if (finalize.checkmate) {
+        status = "complete";
+        winnerid = playerId;
+        endReason = "checkmate";
+    } else if (finalize.stalemate){
+        status = "complete";
+        winnerid = null;
+        endReason = "stalemate";
+    }
+
     const { data: updateGame, error: updateError } = await adminClient
     .from("games")
     .update({
         board_state: testBoard,
         turn: nextTurn,
         last_move: lastMove,
-        version: game.version + 1
+        version: game.version + 1,
+        status: status,
+        winner_id: winnerid,
+        end_reason: endReason,
+        in_check: finalize.check
     })
     .eq("id", gameid)
     .eq("version", game.version)

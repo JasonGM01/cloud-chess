@@ -5,7 +5,7 @@ import Castle from "../rules/castle.js";
 import { ValidateCastling, ValidateCheck } from "../validators/kingValidation.js";
 import { ValidateEnPassant, ValidatePawnATK } from "../validators/pawnValidation.js";
 import { ValidateFirstTurn, ValidateMove, ValidateTurn } from "../validators/validation.js";
-import Simulation from "./simulation.js";
+import Finalize from "./finalize.js";
 
 function MovePiece(board, startRow, startCol, endRow, endCol, turn, sim, lastMove) {
     const piece = GetPiece(board, startRow, startCol);
@@ -15,6 +15,7 @@ function MovePiece(board, startRow, startCol, endRow, endCol, turn, sim, lastMov
     const colDistance = Math.abs(startCol - endCol);
 
     const destination = GetDestination(board, endRow, endCol);
+    if (destination?.type == "King" && destination?.color != piece.color) return false;
 
     // console.log("last turn check");
     if (lastMove != null) {
@@ -28,10 +29,9 @@ function MovePiece(board, startRow, startCol, endRow, endCol, turn, sim, lastMov
     
     // console.log("move type");
     if (lastMove != null && destination == null && piece.type == "Pawn" && rowDistance == 1 && colDistance == 1) {
-        if(sim == false){
-        console.log("En Passant");}
+        // if(sim == false){console.log("En Passant");}
         if (ValidateEnPassant(board, startRow, startCol, endRow, endCol, lastMove) == false) {
-            console.log("Not en passant");
+            // console.log("Not en passant");
             return false;
         }
 
@@ -39,41 +39,34 @@ function MovePiece(board, startRow, startCol, endRow, endCol, turn, sim, lastMov
     }
 
     else if (piece.type == "Pawn" && destination != null && (destination.color != piece.color)){
-        if(sim == false){
-            console.log("Pawn attack");}
+        // if(sim == false){console.log("Pawn attack");}
         if(ValidatePawnATK(board, startRow, startCol, endRow, endCol) == false) {
-            if(sim == false) {
-            console.log("Pawn attack fail");}
+            // if(sim == false) {console.log("Pawn attack fail");}
             return false;
         }
         Attack(board, startRow, startCol, endRow, endCol);
-        if(destination.type == "King"){
-            console.log("King dethroned");
+        // if(destination.type == "King"){console.log("King dethroned");
             // alert("Checkmate");
-        }
+        // }
     }
     
     else if ((piece.type == "King" || piece.type == "Rook") && destination != null && (piece.color == destination.color)){
-        if(sim == false){
-        console.log("Castle");}
+        // if(sim == false){console.log("Castle");}
         if (ValidateCastling(board, startRow, startCol, endRow, endCol, turn) == false) return false;
         Castle(board, startRow, startCol, endRow, endCol);
     } 
     
     else if (piece != null && destination != null && (destination.color != piece.color)){
-        if(sim == false){
-        console.log("Attack");}
+        // if(sim == false){console.log("Attack");}
         if (ValidateMove(board, startRow, startCol, endRow, endCol, piece.type, piece.color) == false) {
-            if(sim == false){
-            console.log("Attack failed");}
+            // if(sim == false){console.log("Attack failed");}
             return false;
         }
         // console.log("attack success")
         Attack(board, startRow, startCol, endRow, endCol, sim);
-        if(destination.type == "King"){
-            console.log("King dethroned");
-            alert("Checkmate");
-        }
+        // if(destination.type == "King"){console.log("King dethroned");
+            // alert("Checkmate");
+        // }
         // console.log("Captured opponent: ", destination);
     } 
     
@@ -96,7 +89,7 @@ function MovePiece(board, startRow, startCol, endRow, endCol, turn, sim, lastMov
     const col = KingData[2];
     // console.log("Check 1");
     if (ValidateCheck(board, row, col)) {
-        console.log("Check 4");
+        // console.log("Check 4");
         board[startRow][startCol] = piece;
         board[endRow][endCol] = null
         return false;
@@ -105,7 +98,7 @@ function MovePiece(board, startRow, startCol, endRow, endCol, turn, sim, lastMov
 
     if (sim == false) {
         // console.log("sim 1");
-        if (Simulation(board, startRow, startCol, endRow, endCol, piece, turn, lastMove) == false) {
+        if (Finalize(endRow, piece) == false) {
             // board[startRow][startCol] = piece;
             // board[endRow][endCol] = null;
             return false;

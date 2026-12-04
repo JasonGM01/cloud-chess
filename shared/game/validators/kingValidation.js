@@ -24,8 +24,8 @@ export function ValidateKingSide(board, kingRow, kingCol, rookCol, King, turn, l
     const test2King = test2[kingRow][kingCol+1];
     const test2Rook = test2[kingRow][rookCol];
 
-    test2[kingRow][kingRow + 2] = test2Rook;
-    test2[kingRow][kingRow + 1] = test2King;
+    test2[kingRow][kingCol + 1] = test2Rook;
+    test2[kingRow][kingCol + 2] = test2King;
 
     test2[kingRow][kingCol] = null;
     test2[kingRow][rookCol] = null;
@@ -39,7 +39,7 @@ export function ValidateKingSide(board, kingRow, kingCol, rookCol, King, turn, l
     return true;
 }
 
-export function ValidateQueenSide(board, kingRow, kingCol, rookCol, King, turn) {
+export function ValidateQueenSide(board, kingRow, kingCol, rookCol, King, turn, lastMove) {
     // console.log("Queenside");
     // console.log("first row check");
     if (Horizontal(board, kingRow, kingCol, rookCol) == false) return false;
@@ -49,7 +49,7 @@ export function ValidateQueenSide(board, kingRow, kingCol, rookCol, King, turn) 
     const test = structuredClone(board);
 
     // console.log("second row check");
-    if (MovePiece(test, kingRow, kingCol, kingRow, kingCol - 1, turn, true) == false) return false;
+    if (MovePiece(test, kingRow, kingCol, kingRow, kingCol - 1, turn, true, lastMove) == false) return false;
 
     if(ValidateCheck(test, kingRow, kingCol - 1)) return false;
 
@@ -137,7 +137,7 @@ export function ValidateStalemate(board, row, col, turn, lastMove) {
         !HasLegalMove(board, piece, turn, lastMove));
 }
 
-export function ValidateCastling(board, startRow, startCol, endRow, endCol, turn) {
+export function ValidateCastling(board, startRow, startCol, endRow, endCol, turn, lastMove) {
     const piece1 = GetPiece(board, startRow, startCol);
     const piece2 = GetPiece(board, endRow, endCol);
     if (piece1 == null || piece2 == null) return false;
@@ -176,7 +176,7 @@ export function ValidateCastling(board, startRow, startCol, endRow, endCol, turn
     if (kingCol < rookCol) {
         //execute
         // console.log("Kingside");
-        if (ValidateKingSide(board, kingRow, kingCol, rookCol, King, turn, true) == false) {
+        if (ValidateKingSide(board, kingRow, kingCol, rookCol, King, turn, lastMove) == false) {
             // console.log("fail to execute");
             return false;
         }
@@ -189,7 +189,7 @@ export function ValidateCastling(board, startRow, startCol, endRow, endCol, turn
     } else if (kingCol > rookCol) {
         //execute
         // console.log("Queenside");
-        if (ValidateQueenSide(board, kingRow, kingCol, rookCol, King, turn, true) == false) return false;
+        if (ValidateQueenSide(board, kingRow, kingCol, rookCol, King, turn, lastMove) == false) return false;
         // board[kingRow][kingCol-2] = King;
         // board[rookRow][kingCol-1] = Rook;
         // board[kingRow][kingCol] = null;

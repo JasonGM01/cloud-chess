@@ -12,6 +12,7 @@ function HasLegalMove(board, piece, turn, lastMove){
             for (let k = 0; k <= 7; k++) {
                 for (let l = 0; l <= 7; l++) {
                     // console.log(square);
+                    if (i == k && j == l) continue;
                     const test = structuredClone(board);
                     // console.log(test);
                     // console.log(i, j, k, l);

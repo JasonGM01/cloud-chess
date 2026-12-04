@@ -24,6 +24,8 @@ function Castle(board, startRow, startCol, endRow, endCol){
         board[startRow][kingCol] = null;
         board[endRow][rookCol] = null;
     }
+    King.hasMoved = true;
+    Rook.hasMoved = true;
 }
 
 export default Castle;
