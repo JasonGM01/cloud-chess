@@ -15,12 +15,17 @@ function App() {
   const startBoard = Board();
   const latestVersion = useRef(-1);
   const selectionGeneration = useRef(0);
+  const [gameStatus, setGameStatus] = useState(null);
+  const [winnerID, setWinnerID] = useState(null);
+  const [endReason, setEndReason] = useState(null);
+  const [inCheck, setInCheck] = useState(false);
   const [board, setBoard] = useState(() => StartBoard(startBoard));
   const [turn, setTurn] = useState("White");
   const [selectedStart, setSelectedStart] = useState(null);
   const [gameid, setGameID] = useState(null);
   const [loadedGameID, setLoadedGameID] = useState(null);
   const [inviteCode, setInviteCode] = useState(null);
+  const winnerColor = turn == "White" ? "Black" : "White";
 
   //game loading
   useEffect(() => {
@@ -28,7 +33,7 @@ function App() {
     const selectGen = selectionGeneration.current;
     if (session && gameid) {
       LoadGame(gameid).then((loading) => {
-        if (selectGen != selectionGeneration.current) {return;}
+        if (selectGen != selectionGeneration.current) { return; }
         if (loading && !cancelled) {
           if (loading.version > latestVersion.current) {
             latestVersion.current = loading.version;
@@ -36,6 +41,10 @@ function App() {
             setBoard(loading.board_state);
             setTurn(loading.turn);
             setInviteCode(loading.invite_code);
+            setEndReason(loading.end_reason);
+            setWinnerID(loading.winner_id);
+            setGameStatus(loading.status);
+            setInCheck(loading.in_check);
           }
         }
       });
@@ -61,7 +70,7 @@ function App() {
           },
           (payload) => {
             LoadGame(gameid).then((loading) => {
-              if (selectGen != selectionGeneration.current) {return;}
+              if (selectGen != selectionGeneration.current) { return; }
               if (loading && !cancelled) {
                 if (loading.version > latestVersion.current) {
                   latestVersion.current = loading.version;
@@ -69,6 +78,10 @@ function App() {
                   setBoard(loading.board_state);
                   setTurn(loading.turn);
                   setInviteCode(loading.invite_code);
+                  setEndReason(loading.end_reason);
+                  setWinnerID(loading.winner_id);
+                  setGameStatus(loading.status);
+                  setInCheck(loading.in_check);
                 }
               }
             })
@@ -91,6 +104,11 @@ function App() {
     setLoadedGameID(null);
     setSelectedStart(null);
     setInviteCode("");
+    setEndReason(null);
+    setWinnerID(null);
+    setGameStatus(null);
+    setInCheck(false);
+
   }
 
   function HandleGameSelect(id) {
@@ -99,10 +117,15 @@ function App() {
     setLoadedGameID(null);
     setSelectedStart(null);
     setInviteCode("");
-    setGameID(id)
+    setGameID(id);
+    setEndReason(null);
+    setWinnerID(null);
+    setGameStatus(null);
+    setInCheck(false);
   }
 
   async function HandleSquareClick(row, col) {
+    if (gameStatus == 'waiting') return;
     const testBoard = structuredClone(board);
     const piece = GetPiece(testBoard, row, col);
 
@@ -131,7 +154,7 @@ function App() {
       else {
         const selectGen = selectionGeneration.current;
         const info = await SendMove(selectedStart, destination, gameid)
-        if (selectGen != selectionGeneration.current) {return;}
+        if (selectGen != selectionGeneration.current) { return; }
 
         if (info) {
           // console.log(info);
@@ -139,6 +162,10 @@ function App() {
             latestVersion.current = info.version;
             setTurn(info.turn);
             setBoard(info.board_state);
+            setEndReason(info.end_reason);
+            setWinnerID(info.winner_id);
+            setGameStatus(info.status);
+            setInCheck(info.in_check);
           }
           setSelectedStart(null);
         } else {
@@ -153,7 +180,41 @@ function App() {
 
   return (
     <div className="buttons">
-      {session && gameid && (gameid == loadedGameID) ?
+      {session &&
+        gameid &&
+        (gameid == loadedGameID) &&
+        (endReason == 'checkmate') &&
+        (gameStatus == 'complete') ?
+        (<p>Checkmate! {winnerColor} Won!</p>) :
+        null}
+
+      {session &&
+        gameid &&
+        (gameid == loadedGameID) &&
+        (endReason == 'stalemate') &&
+        (gameStatus == 'complete') ?
+        (<p>Stalemate! Draw...</p>) :
+        null}
+
+      {session &&
+        gameid &&
+        (gameid == loadedGameID) &&
+        (inCheck == true) &&
+        (gameStatus == 'active') ?
+        (<p>Check</p>) :
+        null}
+
+      {session &&
+        gameid &&
+        (gameid == loadedGameID) &&
+        (gameStatus == 'waiting') ?
+        (<p>Matching...</p>) :
+        null}
+
+      {session &&
+        gameid &&
+        (gameid == loadedGameID) &&
+        (gameStatus == 'active') ?
         (<p>Invite Code: {inviteCode}</p>) :
         null}
 

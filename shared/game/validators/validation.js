@@ -48,6 +48,7 @@ export function ValidateMove(board, startRow, startCol, endRow, endCol, type, co
     // console.log("Destination check");
     if (ValidateDestination(board, endRow, endCol, color) == false) return false;
 
+    // console.log("Move validated");
     return true;
 }
 
@@ -64,7 +65,8 @@ export function ValidatePath(board, startRow, startCol, endRow, endCol, type) {
                 // console.log("Rook path check");
                 if (startRow == endRow && startCol != endCol) {
                     // console.log("Horizontal");
-                    if (Horizontal(board, startRow, startCol, endCol) == false) return false;
+                    if (Horizontal(board, startRow, startCol, endCol) == false) {return false;};
+                    // console.log("Horizontal rook pass");
                     return true;
                 }
                 else if (startCol == endCol && startRow != endRow) {
@@ -92,22 +94,22 @@ export function ValidatePath(board, startRow, startCol, endRow, endCol, type) {
                 // console.log("Queen path check");
                 // console.log(Math.abs(startRow - endRow));
                 // console.log(Math.abs(startCol - endCol));
-                if (ValidatePath(board, startRow, startCol, endRow, endCol, "Bishop")) return true;
-                if (ValidatePath(board, startRow, startCol, endRow, endCol, "Rook")) return true;
+                if (ValidatePath(board, startRow, startCol, endRow, endCol, "Bishop")) {return true};
+                if (ValidatePath(board, startRow, startCol, endRow, endCol, "Rook")) {return true};
                 // console.log("Queen fail");
                 return false;
 
             case "King":
-                console.log("King path check");
-                console.log(rowDistance, colDistance);
+                // console.log("King path check");
+                // console.log(rowDistance, colDistance);
                 if (Math.abs(rowDistance) == 1 && Math.abs(colDistance) == 1) {
-                    console.log("As queen");
-                    if (ValidatePath(board, startRow, startCol, endRow, endCol, "Queen")) return true;
+                    // console.log("As queen");
+                    if (ValidatePath(board, startRow, startCol, endRow, endCol, "Queen")) {return true};
                 } else if ((Math.abs(rowDistance) == 1 && Math.abs(colDistance) == 0) || (Math.abs(rowDistance) == 0 && Math.abs(colDistance) == 1)) {
-                    console.log("As rook");
-                    if (ValidatePath(board, startRow, startCol, endRow, endCol, "Rook")) return true;
+                    // console.log("As rook");
+                    if (ValidatePath(board, startRow, startCol, endRow, endCol, "Rook")) {return true};
                 }
-                console.log("King fail");
+                // console.log("King fail");
                 return false;
 
             case "Pawn":
@@ -116,20 +118,18 @@ export function ValidatePath(board, startRow, startCol, endRow, endCol, type) {
                 // console.log(rowDistance, colDistance);
                 if (piece.color == "White" &&
                     (rowDistance == 1 ||
-                     rowDistance == 2 && piece.hasMoved == false) &&
+                     (rowDistance == 2 && piece.hasMoved == false)) &&
                      colDistance == 0) {
-                    if (Vertical(board, startRow, startCol, endRow) == false) return false;
+                    if (Vertical(board, startRow, startCol, endRow) == false) {return false};
                     return true;
                 } else if (piece.color == "Black" &&
                     (rowDistance == -1 ||
-                     rowDistance == -2 && piece.hasMoved == false) &&
+                     (rowDistance == -2 && piece.hasMoved == false)) &&
                      colDistance == 0) {
-                        // console.log("black turn");
-                        // console.log("coord", startRow, startCol);
-                        // console.log("coords2", endRow, endCol);
-                    if (Vertical(board, startRow, startCol, endRow) == false) return false;
+                    if (Vertical(board, startRow, startCol, endRow) == false) {return false};
                     return true;
                 }
+                // console.log("Pawn path fail");
                 return false;
 
             default: return false;

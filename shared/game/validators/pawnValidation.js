@@ -36,8 +36,8 @@ export function ValidatePawnATK(board, startRow, startCol, endRow, endCol) {
 
 export function ValidatePawnPromo(endRow, piece) {
     if (piece.type != "Pawn") return false;
-    if (endRow != 7 || endRow != 0) return false;
-    return true;
+    if ((piece.color == "White" && endRow == 7) || (piece.color == "Black" && endRow == 0)) return true;
+    return false;
 }
 
 export function ValidateEnPassant(board, startRow, startCol, endRow, endCol, lastMove){

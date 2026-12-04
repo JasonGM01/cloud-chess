@@ -19,6 +19,7 @@ function Promote(piece) {
     //             // alert("Invalid Selection. Choose 1, 2, 3, or 4.");
     //     }
     // }
+    // console.log("Promoted");
     return true;
 }
 

@@ -4,6 +4,7 @@ import { RequireAuth } from "../../middleware/requireAuth.js";
 import { Router } from "express";
 import Board from "../../../../shared/board/board.js";
 import StartBoard from "../../../../shared/board/startBoard.js";
+// import Test from "../../../../shared/board/test.js";
 import MovePiece from "../../../../shared/game/movement/movePiece.js";
 import { GetPiece } from "../../../../shared/game/pieces/getPiece.js";
 import EvaluateGameState from "../../../../shared/game/validators/evaluateGameState.js";
@@ -21,6 +22,7 @@ router.post("/games", RequireAuth, async (req, res) => {
     const inviteCode = randomBytes(6).toString("hex").toUpperCase();
     const empty = Board();
     const start = StartBoard(empty);
+    // const start = Test(empty);
     const whitePlayerId = req.user.id;
     const { is_public: isPublic=false } = req.body ?? {};
     const {data: authData, error: authError} = await userClient.auth.getUser();
