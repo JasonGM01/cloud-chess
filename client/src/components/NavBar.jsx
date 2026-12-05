@@ -3,8 +3,8 @@ import { useContext } from "react"
 import { AuthContext } from "../context/AuthContext";
 import Logout from "../auth/logout";
 import CheckServer from "../database/checkServer";
-import JoinGame from "../database/joinGame";
-import CreateGame from "../database/createGame";
+// import JoinGame from "../database/joinGame";
+// import CreateGame from "../database/createGame";
 // import TestAuth from "../test/testAuth";
 
 function NavBar() {
@@ -19,8 +19,8 @@ function NavBar() {
 
     return (
         <div className="navbar">
-            <button className="block" onClick={CreateGame}>Create New Game</button>
-            <button className="block" onClick={JoinGame}>Join Game</button>
+            {/* <button className="block" onClick={CreateGame}>Create New Game</button> */}
+            {/* <button className="block" onClick={JoinGame}>Join Game</button> */}
             <button className="block" onClick={CheckServer}>Check Server</button>
             {/* <button className="block" onClick={TestAuth}>Test Auth</button> */}
 

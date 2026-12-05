@@ -9,6 +9,7 @@ import SendMove from './components/sendMove.js';
 import LoadGame from './database/loadGame.js';
 import { supabase } from './database/supabase.js';
 import GameSelect from './components/GameSelect.jsx';
+import GetLegalMove from '../../shared/game/validators/getLegalMove.js';
 
 function App() {
   const session = useContext(AuthContext);
@@ -25,6 +26,9 @@ function App() {
   const [gameid, setGameID] = useState(null);
   const [loadedGameID, setLoadedGameID] = useState(null);
   const [inviteCode, setInviteCode] = useState(null);
+  const [markers, setMarkers] = useState([]);
+  const [lastMove, setLastMove] = useState(null);
+  const [playerColor, setPlayerColor] = useState(null);
   const winnerColor = turn == "White" ? "Black" : "White";
 
   //game loading
@@ -37,6 +41,11 @@ function App() {
         if (loading && !cancelled) {
           if (loading.version > latestVersion.current) {
             latestVersion.current = loading.version;
+            setPlayerColor(session.user.id == loading.white_player_id ?
+              "White" :
+              (session.user.id == loading.black_player_id ?
+                "Black" : null
+              ));
             setLoadedGameID(loading.id);
             setBoard(loading.board_state);
             setTurn(loading.turn);
@@ -45,6 +54,9 @@ function App() {
             setWinnerID(loading.winner_id);
             setGameStatus(loading.status);
             setInCheck(loading.in_check);
+            setLastMove(loading.last_move);
+            setMarkers([]);
+            setSelectedStart(null);
           }
         }
       });
@@ -74,6 +86,11 @@ function App() {
               if (loading && !cancelled) {
                 if (loading.version > latestVersion.current) {
                   latestVersion.current = loading.version;
+                  setPlayerColor(session.user.id == loading.white_player_id ?
+                    "White" :
+                    (session.user.id == loading.black_player_id ?
+                      "Black" : null
+                    ));
                   setLoadedGameID(loading.id);
                   setBoard(loading.board_state);
                   setTurn(loading.turn);
@@ -82,6 +99,9 @@ function App() {
                   setWinnerID(loading.winner_id);
                   setGameStatus(loading.status);
                   setInCheck(loading.in_check);
+                  setLastMove(loading.last_move);
+                  setMarkers([]);
+                  setSelectedStart(null);
                 }
               }
             })
@@ -108,7 +128,9 @@ function App() {
     setWinnerID(null);
     setGameStatus(null);
     setInCheck(false);
-
+    setLastMove(null);
+    setMarkers([]);
+    setPlayerColor(null);
   }
 
   function HandleGameSelect(id) {
@@ -122,10 +144,13 @@ function App() {
     setWinnerID(null);
     setGameStatus(null);
     setInCheck(false);
+    setLastMove(null);
+    setMarkers([]);
+    setPlayerColor(null);
   }
 
   async function HandleSquareClick(row, col) {
-    if (gameStatus == 'waiting') return;
+    if (gameStatus != 'active') return;
     const testBoard = structuredClone(board);
     const piece = GetPiece(testBoard, row, col);
 
@@ -133,6 +158,7 @@ function App() {
       if (piece != null && piece.color == turn) {
         console.log("First select");
         setSelectedStart({ row, col });
+        setMarkers(GetLegalMove(testBoard, row, col, turn, lastMove));
       }
     } else {
       console.log("Second select");
@@ -150,6 +176,7 @@ function App() {
       if (piece != null && piece.color == turn && !castleAttempt) {
         console.log("Change piece");
         setSelectedStart({ row, col });
+        setMarkers(GetLegalMove(testBoard, row, col, turn, lastMove));
       }
       else {
         const selectGen = selectionGeneration.current;
@@ -166,8 +193,10 @@ function App() {
             setWinnerID(info.winner_id);
             setGameStatus(info.status);
             setInCheck(info.in_check);
+            setLastMove(info.last_move);
           }
           setSelectedStart(null);
+          setMarkers([]);
         } else {
           console.log("Invalid move - select again");
         }
@@ -213,9 +242,12 @@ function App() {
 
       {session &&
         gameid &&
-        (gameid == loadedGameID) &&
-        (gameStatus == 'active') ?
+        (gameid == loadedGameID) ?
         (<p>Invite Code: {inviteCode}</p>) :
+        null}
+
+      {session && gameid && (gameid == loadedGameID) ?
+        <p>Player Color: {playerColor}</p> :
         null}
 
       {!session ?
@@ -231,7 +263,14 @@ function App() {
         null}
 
       {session && gameid && (gameid == loadedGameID) ?
-        (<ChessBoard board={board} onSquareClick={HandleSquareClick} />) :
+        (<ChessBoard
+          board={board}
+          onSquareClick={HandleSquareClick}
+          markers={markers}
+          turn={turn}
+          selectedStart={selectedStart}
+          playerColor={playerColor}
+        />) :
         null}
 
       {session && gameid ?
@@ -240,6 +279,5 @@ function App() {
     </div>
   )
 }
-
 
 export default App;
